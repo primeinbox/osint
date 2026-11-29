@@ -1,6 +1,6 @@
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
     if (req.method === 'OPTIONS') {
@@ -18,39 +18,28 @@ export default async function handler(req, res) {
     }
 
     try {
-        const url = `https://heartxosint.com/api/num?key=teamalone&number=${encodeURIComponent(number)}`;
+        const upstream = `https://heartxosint.com/api/num?key=teamalone&number=${encodeURIComponent(number)}`;
 
-        const response = await fetch(url, {
+        const response = await fetch(upstream, {
             method: 'GET',
             headers: {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                 'Accept': 'application/json',
-                'Accept-Language': 'en-US,en;q=0.9',
             },
-            // timeout protection
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(12000)
         });
 
         const text = await response.text();
 
-        // Debug ke liye (baad mein hata dena)
         if (!response.ok) {
             return res.status(502).json({
                 error: 'API request failed',
                 status: response.status,
-                body: text.slice(0, 300)
+                body: text.slice(0, 400)
             });
         }
 
-        let data;
-        try {
-            data = JSON.parse(text);
-        } catch (e) {
-            return res.status(502).json({
-                error: 'Invalid JSON from upstream',
-                body: text.slice(0, 300)
-            });
-        }
+        const data = JSON.parse(text);
 
         // Clean
         delete data.developer;
