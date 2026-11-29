@@ -1,4 +1,3 @@
-
 export default async function handler(req, res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET');
@@ -17,19 +16,8 @@ export default async function handler(req, res) {
         });
     }
 
-    const BASE_URL = process.env.AERIVUE_BASE;
-    const API_KEY = process.env.LOOKUP_API_KEY;
-
-    if (!BASE_URL || !API_KEY) {
-        return res.status(500).json({
-            error: 'Server configuration missing'
-        });
-    }
-
     try {
-        const url = new URL('/lookup', BASE_URL);
-        url.searchParams.set('number', number);
-        url.searchParams.set('apikey', API_KEY);
+        const url = `https://heartxosint.com/api/num?key=teamalone&number=${encodeURIComponent(number)}`;
 
         const response = await fetch(url);
 
@@ -41,9 +29,10 @@ export default async function handler(req, res) {
 
         const data = await response.json();
 
-        // Remove old credit metadata
+        // Remove old credit / developer metadata
         delete data.developer;
         delete data.credit;
+        delete data.cached_at;
 
         // Aerivue branding
         data.by = '@aerivue';
@@ -51,7 +40,7 @@ export default async function handler(req, res) {
 
         return res.status(200).json(data);
 
-    } catch {
+    } catch (err) {
         return res.status(500).json({
             error: 'Server Error'
         });
